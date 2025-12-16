@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
@@ -37,7 +37,10 @@ export class ProductList implements OnInit {
   selectedType: ProductType | null = null;
   maxPrice: number | null = null;
 
-  constructor(public productService: ProductService) {}
+  constructor(
+    public productService: ProductService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
     this.loadAllProducts();
@@ -47,6 +50,7 @@ export class ProductList implements OnInit {
     this.productService.getAllProducts().subscribe({
       next: (data) => {
         this.products = data;
+        this.cdr.detectChanges();
       },
       error: (error) => {
         console.error('Error loading products:', error);
