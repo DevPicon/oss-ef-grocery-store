@@ -39,20 +39,23 @@ export class ProductService {
     return this.http.get<Product[]>(`${this.apiUrl}/search/precio?max=${maxPrecio}`);
   }
 
-  calcularPrecioConIGV(precioCosto: number): number {
-    return precioCosto * 1.18;
+  calcularIGV(precioCosto: number): number {
+    return precioCosto * 0.18;
   }
 
-  calcularPrecioConDescuento(precioCosto: number, stock: number): number {
+  calcularPrecioAntesDescuento(precioCosto: number): number {
+    return precioCosto + this.calcularIGV(precioCosto);
+  }
+
+  calcularDescuento(precioCosto: number, stock: number): number {
     if (stock > 20) {
-      return precioCosto * 0.90;
+      return this.calcularPrecioAntesDescuento(precioCosto) * 0.10;
     }
-    return precioCosto;
+    return 0;
   }
 
   calcularPrecioFinal(precioCosto: number, stock: number): number {
-    const precioConDescuento = this.calcularPrecioConDescuento(precioCosto, stock);
-    return this.calcularPrecioConIGV(precioConDescuento);
+    return this.calcularPrecioAntesDescuento(precioCosto) - this.calcularDescuento(precioCosto, stock);
   }
 
   tieneDescuento(stock: number): boolean {

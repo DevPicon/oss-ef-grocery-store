@@ -31,7 +31,7 @@ import { ProductService } from '../../services/product.service';
 })
 export class ProductList implements OnInit {
   products: Product[] = [];
-  displayedColumns: string[] = ['codigo', 'descripcion', 'tipo', 'precioCosto', 'stock', 'descuento', 'igv', 'precioFinal'];
+  displayedColumns: string[] = ['codigo', 'descripcion', 'tipo', 'stock', 'precioCosto', 'igv', 'precioAntesDescuento', 'descuento', 'precioFinal'];
 
   productTypes = Object.values(ProductType);
   selectedType: ProductType | null = null;

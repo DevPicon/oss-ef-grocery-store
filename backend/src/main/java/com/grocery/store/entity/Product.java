@@ -87,22 +87,22 @@ public class Product {
         this.tipo = tipo;
     }
 
-    public BigDecimal calcularPrecioConIGV() {
-        BigDecimal igv = precioCosto.multiply(new BigDecimal("0.18"));
-        return precioCosto.add(igv);
+    public BigDecimal calcularIGV() {
+        return precioCosto.multiply(new BigDecimal("0.18"));
     }
 
-    public BigDecimal calcularPrecioConDescuento() {
+    public BigDecimal calcularPrecioAntesDescuento() {
+        return precioCosto.add(calcularIGV());
+    }
+
+    public BigDecimal calcularDescuento() {
         if (stock > 20) {
-            BigDecimal descuento = precioCosto.multiply(new BigDecimal("0.10"));
-            return precioCosto.subtract(descuento);
+            return calcularPrecioAntesDescuento().multiply(new BigDecimal("0.10"));
         }
-        return precioCosto;
+        return BigDecimal.ZERO;
     }
 
     public BigDecimal calcularPrecioFinal() {
-        BigDecimal precioConDescuento = calcularPrecioConDescuento();
-        BigDecimal igv = precioConDescuento.multiply(new BigDecimal("0.18"));
-        return precioConDescuento.add(igv);
+        return calcularPrecioAntesDescuento().subtract(calcularDescuento());
     }
 }
