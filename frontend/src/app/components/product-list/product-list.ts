@@ -63,6 +63,7 @@ export class ProductList implements OnInit {
       this.productService.getProductsByTipo(this.selectedType).subscribe({
         next: (data) => {
           this.products = data;
+          this.cdr.detectChanges();
         },
         error: (error) => {
           console.error('Error filtering by type:', error);
@@ -78,6 +79,7 @@ export class ProductList implements OnInit {
       this.productService.getProductsByPrecio(this.maxPrice).subscribe({
         next: (data) => {
           this.products = data;
+          this.cdr.detectChanges();
         },
         error: (error) => {
           console.error('Error filtering by price:', error);
