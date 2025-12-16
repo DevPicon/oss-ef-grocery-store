@@ -31,6 +31,7 @@ import { ProductService } from '../../services/product.service';
 })
 export class ProductList implements OnInit {
   products: Product[] = [];
+  allProducts: Product[] = [];
   displayedColumns: string[] = ['codigo', 'descripcion', 'tipo', 'stock', 'precioCosto', 'descuento', 'precioSinImpuesto', 'igv', 'precioFinal'];
 
   productTypes = Object.values(ProductType);
@@ -49,8 +50,8 @@ export class ProductList implements OnInit {
   loadAllProducts() {
     this.productService.getAllProducts().subscribe({
       next: (data) => {
-        this.products = data;
-        this.cdr.detectChanges();
+        this.allProducts = data;
+        this.applyFilters();
       },
       error: (error) => {
         console.error('Error loading products:', error);
@@ -58,41 +59,32 @@ export class ProductList implements OnInit {
     });
   }
 
-  filterByType() {
+  applyFilters() {
+    let filtered = [...this.allProducts];
+
     if (this.selectedType) {
-      this.productService.getProductsByTipo(this.selectedType).subscribe({
-        next: (data) => {
-          this.products = data;
-          this.cdr.detectChanges();
-        },
-        error: (error) => {
-          console.error('Error filtering by type:', error);
-        }
-      });
-    } else {
-      this.loadAllProducts();
+      filtered = filtered.filter(p => p.tipo === this.selectedType);
     }
+
+    if (this.maxPrice && this.maxPrice > 0) {
+      filtered = filtered.filter(p => p.precioCosto < this.maxPrice);
+    }
+
+    this.products = filtered;
+    this.cdr.detectChanges();
+  }
+
+  filterByType() {
+    this.applyFilters();
   }
 
   filterByPrice() {
-    if (this.maxPrice && this.maxPrice > 0) {
-      this.productService.getProductsByPrecio(this.maxPrice).subscribe({
-        next: (data) => {
-          this.products = data;
-          this.cdr.detectChanges();
-        },
-        error: (error) => {
-          console.error('Error filtering by price:', error);
-        }
-      });
-    } else {
-      this.loadAllProducts();
-    }
+    this.applyFilters();
   }
 
   clearFilters() {
     this.selectedType = null;
     this.maxPrice = null;
-    this.loadAllProducts();
+    this.applyFilters();
   }
 }
