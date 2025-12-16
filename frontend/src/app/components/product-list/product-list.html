@@ -55,20 +55,6 @@
             <td mat-cell *matCellDef="let product">S/ {{ product.precioCosto.toFixed(2) }}</td>
           </ng-container>
 
-          <ng-container matColumnDef="igv">
-            <th mat-header-cell *matHeaderCellDef>IGV (18%)</th>
-            <td mat-cell *matCellDef="let product">
-              S/ {{ productService.calcularIGV(product.precioCosto).toFixed(2) }}
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="precioAntesDescuento">
-            <th mat-header-cell *matHeaderCellDef>Precio Antes Descuento</th>
-            <td mat-cell *matCellDef="let product">
-              S/ {{ productService.calcularPrecioAntesDescuento(product.precioCosto).toFixed(2) }}
-            </td>
-          </ng-container>
-
           <ng-container matColumnDef="descuento">
             <th mat-header-cell *matHeaderCellDef>Descuento (10%)</th>
             <td mat-cell *matCellDef="let product">
@@ -79,8 +65,22 @@
             </td>
           </ng-container>
 
+          <ng-container matColumnDef="precioSinImpuesto">
+            <th mat-header-cell *matHeaderCellDef>Precio Sin Impuesto</th>
+            <td mat-cell *matCellDef="let product">
+              S/ {{ productService.calcularPrecioSinImpuesto(product.precioCosto, product.stock).toFixed(2) }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="igv">
+            <th mat-header-cell *matHeaderCellDef>IGV (18%)</th>
+            <td mat-cell *matCellDef="let product">
+              S/ {{ productService.calcularIGV(product.precioCosto, product.stock).toFixed(2) }}
+            </td>
+          </ng-container>
+
           <ng-container matColumnDef="precioFinal">
-            <th mat-header-cell *matHeaderCellDef>Precio Final</th>
+            <th mat-header-cell *matHeaderCellDef>Precio de Venta</th>
             <td mat-cell *matCellDef="let product" class="price-final">
               S/ {{ productService.calcularPrecioFinal(product.precioCosto, product.stock).toFixed(2) }}
             </td>
