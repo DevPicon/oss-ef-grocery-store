@@ -1,0 +1,61 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Product, ProductType } from '../models/product.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ProductService {
+  private apiUrl = 'http://localhost:8080/api/products';
+
+  constructor(private http: HttpClient) { }
+
+  getAllProducts(): Observable<Product[]> {
+    return this.http.get<Product[]>(this.apiUrl);
+  }
+
+  getProductById(id: number): Observable<Product> {
+    return this.http.get<Product>(`${this.apiUrl}/${id}`);
+  }
+
+  createProduct(product: Product): Observable<Product> {
+    return this.http.post<Product>(this.apiUrl, product);
+  }
+
+  updateProduct(id: number, product: Product): Observable<Product> {
+    return this.http.put<Product>(`${this.apiUrl}/${id}`, product);
+  }
+
+  deleteProduct(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  getProductsByTipo(tipo: ProductType): Observable<Product[]> {
+    return this.http.get<Product[]>(`${this.apiUrl}/search/tipo/${tipo}`);
+  }
+
+  getProductsByPrecio(maxPrecio: number): Observable<Product[]> {
+    return this.http.get<Product[]>(`${this.apiUrl}/search/precio?max=${maxPrecio}`);
+  }
+
+  calcularPrecioConIGV(precioCosto: number): number {
+    return precioCosto * 1.18;
+  }
+
+  calcularPrecioConDescuento(precioCosto: number, stock: number): number {
+    if (stock > 20) {
+      return precioCosto * 0.90;
+    }
+    return precioCosto;
+  }
+
+  calcularPrecioFinal(precioCosto: number, stock: number): number {
+    const precioConDescuento = this.calcularPrecioConDescuento(precioCosto, stock);
+    return this.calcularPrecioConIGV(precioConDescuento);
+  }
+
+  tieneDescuento(stock: number): boolean {
+    return stock > 20;
+  }
+}
